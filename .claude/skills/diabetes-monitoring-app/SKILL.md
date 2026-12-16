@@ -13,7 +13,7 @@ A friend already did the initial setup. Before restructuring anything, read the 
 
 The app's working name is **HEAL THE D I**. The functionality below merges the "HEAL THE D I App Functionality Spec" (draft for clinical review, 16 December 2026). Every clinical value taken from that spec is a proposed default until the doctor signs it off in `docs/clinical-rules.md`.
 
-**Open decision: app framework.** The functionality spec builds the app with React Native + Expo (`npx create-expo-app@latest heal-the-di`, run with `npx expo start` and Expo Go; Apple Health and Health Connect need a development build, not Expo Go). This skill's stack (§2, §3.8, §10) is Flutter. Until the owner picks one, don't scaffold either app. The design system, data model, clinical rules and safety rules apply to both.
+**Decided: app framework.** The owner chose Flutter on 16 December 2026, so the React Native + Expo steps in the functionality spec don't apply. The mobile app lives in `app/` and the backend is Next.js on Vercel in `web/`.
 
 ---
 
