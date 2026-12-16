@@ -1,0 +1,204 @@
+{
+  "$comment": "Machine-readable copy of the values in docs/clinical-rules.md. Each entry lists its rule numbers there. Entry status: 'decided' = chosen by the clinical owner, 'proposed' = waiting for approval, 'approved' = signed off. The whole file stays 'draft' until the clinical owner signs off version 1.0; production builds must refuse a file whose status is not 'approved'. After changing this file or the document, run: node config/check-clinical-rules.mjs",
+  "version": "0.2.0",
+  "status": "draft",
+  "approved_by": null,
+  "approved_on": null,
+  "document": "docs/clinical-rules.md",
+  "clinical_references": [
+    "ADA Standards of Care 2026",
+    "RSSDI",
+    "WHO",
+    "Applicable Indian national recommendations"
+  ],
+  "units_note": "Glucose in mg/dL, durations in minutes, ketones in mmol/L, unless a key says otherwise. Band lists are checked in order and the first match wins: 'below' means strictly less than, 'up_to' means less than or equal to, 'above' means strictly greater than, 'from' means greater than or equal to.",
+  "rules": {
+    "units.glucose_storage": { "rules": ["1.1"], "status": "proposed", "value": "mg/dL" },
+    "units.glucose_default_display": { "rules": ["1.2"], "status": "proposed", "value": "mg/dL" },
+    "units.mmol_l_conversion": { "rules": ["1.3"], "status": "proposed", "value": { "divide_mg_dl_by": 18.016, "decimals": 1 } },
+    "units.hba1c_mmol_mol": { "rules": ["1.4"], "status": "proposed", "value": { "subtract_percent": 2.15, "multiply_by": 10.929 } },
+
+    "entry.glucose_accepted_mg_dl": { "rules": ["2.1"], "status": "proposed", "value": { "min": 20, "max": 600 } },
+    "entry.ask_if_mmol_below_mg_dl": { "rules": ["2.2"], "status": "proposed", "value": 35 },
+    "entry.insulin_step_units": { "rules": ["2.3"], "status": "proposed", "value": 0.5 },
+    "entry.insulin_universal_dose_limit": { "rules": ["2.4"], "status": "decided", "value": null },
+    "entry.check_dose_differing_from_prescription": { "rules": ["2.5"], "status": "proposed", "value": true },
+
+    "bands.glucose_mg_dl": {
+      "rules": ["3.1", "3.2", "3.3", "3.4", "3.5"],
+      "status": "proposed",
+      "value": [
+        { "band": "very_low", "below": 54, "word": "very low", "colour": "dark_red" },
+        { "band": "low", "below": 70, "word": "low", "colour": "red" },
+        { "band": "target", "up_to": 180, "word": "in range", "colour": "green" },
+        { "band": "high", "up_to": 250, "word": "high", "colour": "yellow" },
+        { "band": "very_high", "above": 250, "word": "very high", "colour": "orange" }
+      ]
+    },
+
+    "targets.before_meal_mg_dl": { "rules": ["3.6", "4.1"], "status": "decided", "value": { "min": 80, "max": 130 } },
+    "targets.fasting_mg_dl": { "rules": ["3.6"], "status": "proposed", "value": { "min": 80, "max": 130 }, "note": "Uses the before-meal target, as ADA does." },
+    "targets.after_meal_1_to_2h_mg_dl": { "rules": ["3.6", "4.2"], "status": "decided", "value": { "below": 180 } },
+    "targets.cgm_range_mg_dl": { "rules": ["3.6", "4.4"], "status": "decided", "value": { "min": 70, "max": 180 } },
+    "targets.bedtime_night_random_mg_dl": { "rules": ["3.7"], "status": "proposed", "value": { "min": 70, "max": 180 } },
+    "targets.hba1c_percent": { "rules": ["4.3"], "status": "proposed", "value": { "below": 7 } },
+    "single_reading.display": {
+      "rules": ["3.8"],
+      "status": "proposed",
+      "value": [
+        { "status": "very_low", "below": 54, "word": "very low", "colour": "dark_red" },
+        { "status": "low", "below": 70, "word": "low", "colour": "red" },
+        { "status": "below_target", "below": "target_min", "word": "below target", "colour": "yellow" },
+        { "status": "in_target", "within": "target", "word": "in target", "colour": "green" },
+        { "status": "above_target", "up_to": 250, "word": "above target", "colour": "yellow" },
+        { "status": "very_high", "above": 250, "word": "very high", "colour": "orange" }
+      ]
+    },
+
+    "cgm.targets_standard_percent": {
+      "rules": ["4.4", "4.5", "4.6", "4.7", "4.8"],
+      "status": "proposed",
+      "value": { "time_in_range_above": 70, "below_70_under": 4, "below_54_under": 1, "above_180_under": 25, "above_250_under": 5 }
+    },
+    "cgm.targets_older_high_risk_percent": { "rules": ["4.9", "4.10"], "status": "proposed", "value": { "time_in_range_above": 50, "below_70_under": 1 }, "note": "Only for patients placed in the older or high-risk profile." },
+    "cgm.older_high_risk_above_250_under_percent": { "rules": ["4.11"], "status": "decided", "value": 10, "note": "Only for patients placed in the older or high-risk profile, never for everyone." },
+    "cgm.cv_max_percent": { "rules": ["4.12"], "status": "proposed", "value": 36 },
+    "cgm.minimum_data": { "rules": ["5.1"], "status": "decided", "value": { "days": 14, "active_sensor_percent": 70 } },
+    "cgm.gmi_percent": { "rules": ["5.3"], "status": "proposed", "value": { "intercept": 3.31, "per_mg_dl": 0.02392 } },
+    "cgm.agp_percentiles": { "rules": ["5.5"], "status": "proposed", "value": [5, 25, 50, 75, 95] },
+
+    "smbg.contexts": {
+      "rules": ["6.1"],
+      "status": "proposed",
+      "value": ["fasting", "pre_breakfast", "post_breakfast_1h", "post_breakfast_2h", "pre_lunch", "post_lunch_1h", "post_lunch_2h", "pre_dinner", "post_dinner_1h", "post_dinner_2h", "bedtime", "night_3am", "random"],
+      "note": "Capturing 1-hour and 2-hour after-meal readings is decided; the full slot list is proposed."
+    },
+    "data_sufficiency.readings": {
+      "rules": ["6.3", "12.1"],
+      "status": "decided",
+      "value": { "individual_result": 1, "preliminary_observations": { "min": 2, "max": 6 }, "preliminary_average_from": 7 }
+    },
+    "data_sufficiency.days": { "rules": ["12.1"], "status": "decided", "value": { "trend_analysis": 14, "monthly_response_report": 28, "two_period_comparison": 56 } },
+
+    "low.threshold_mg_dl": { "rules": ["7.1"], "status": "proposed", "value": 70, "note": "The doctor can set a different threshold per patient." },
+    "low.treatment": { "rules": ["7.2"], "status": "decided", "value": { "carbohydrate_g": 15, "recheck_minutes": 15, "repeat_if_below_mg_dl": 70 } },
+    "low.severe_below_mg_dl": { "rules": ["7.3"], "status": "proposed", "value": 54 },
+    "low.levels_mg_dl": { "rules": ["7.4"], "status": "proposed", "value": { "level_1": { "min": 54, "max": 69 }, "level_2_below": 54, "level_3": "needed help from another person" } },
+    "low.snack_if_next_meal_more_than_minutes": { "rules": ["7.13"], "status": "decided", "value": 60 },
+    "low.severe_steps_after_rounds": { "rules": ["7.14"], "status": "proposed", "value": 3 },
+
+    "high.same_day_contact_mg_dl": { "rules": ["7.5"], "status": "proposed", "value": { "above_with_clinical_review_symptom": 250, "above_any": 300 } },
+    "high.emergency_with_emergency_symptom_above_mg_dl": { "rules": ["7.6"], "status": "proposed", "value": 250 },
+    "high.repeated": {
+      "rules": ["7.7", "7.18"],
+      "status": "proposed",
+      "value": { "high_means": "above_context_target", "pattern_flag_min_readings": 2, "separate_min_minutes": 60, "persistent_min_days": 3, "persistent_window_days": 7 },
+      "note": "The workflow (7.7) is decided; these definitions (7.18) are proposed."
+    },
+    "symptoms.clinical_review": {
+      "rules": ["7.15"],
+      "status": "decided",
+      "value": ["polyuria", "polydipsia", "unexplained_weight_loss", "fatigue", "blurred_vision", "dehydration"],
+      "note": "Proposed: dehydration with vomiting, or when fluids can't be kept down, counts as an emergency symptom."
+    },
+    "symptoms.emergency": {
+      "rules": ["7.16"],
+      "status": "decided",
+      "value": ["vomiting", "abdominal_pain", "drowsiness", "abnormal_breathing", "confusion"],
+      "note": "Confusion comes from the project skill."
+    },
+    "high.emergency_symptoms_at_250_or_below": {
+      "rules": ["7.17"],
+      "status": "proposed",
+      "value": {
+        "everyone": ["drowsiness", "confusion", "abnormal_breathing"],
+        "type_1_insulin_deficient_or_sglt2_inhibitor": ["vomiting", "abdominal_pain"],
+        "others_with_vomiting_or_abdominal_pain": "sick_day_steps_and_same_day_contact"
+      }
+    },
+
+    "sick_day.triggers": { "rules": ["7.8"], "status": "decided", "value": ["fever", "infection", "vomiting", "diarrhoea", "dehydration", "reduced_food_intake"] },
+    "sick_day.priority_groups": { "rules": ["7.8"], "status": "decided", "value": ["type_1", "insulin_deficient", "sglt2_inhibitor"] },
+    "ketones.check_when_glucose_above_mg_dl": { "rules": ["7.20"], "status": "proposed", "value": 250 },
+    "ketones.blood_mmol_l": {
+      "rules": ["7.21"],
+      "status": "proposed",
+      "value": [
+        { "level": "normal", "below": 0.6 },
+        { "level": "raised", "below": 1.5, "action": "follow_sick_day_plan_recheck_in_2_hours" },
+        { "level": "high", "below": 3.0, "action": "contact_clinic_now" },
+        { "level": "emergency", "from": 3.0, "action": "emergency" }
+      ]
+    },
+    "ketones.urine_contact_clinic_now": { "rules": ["7.21"], "status": "proposed", "value": ["moderate", "large"] },
+
+    "pregnancy.standard_pathway": { "rules": ["7.22"], "status": "decided", "value": "excluded" },
+    "pregnancy.default_targets_mg_dl": {
+      "rules": ["7.24"],
+      "status": "proposed",
+      "value": { "fasting_below": 95, "after_meal_1h_below": 140, "after_meal_2h_below": 120 },
+      "note": "Only if the clinical owner chooses ADA defaults over targets set per patient."
+    },
+
+    "adherence.late_window_minutes": { "rules": ["8.2"], "status": "proposed", "value": 120 },
+
+    "reminders.default_times": { "rules": ["9.7"], "status": "proposed", "value": { "fasting": "07:00", "before_lunch": "13:00", "before_dinner": "19:30", "bedtime": "22:00" } },
+    "reminders.after_meal_minutes": {
+      "rules": ["9.8"],
+      "status": "proposed",
+      "value": { "default": [120], "optional_per_patient": [60] },
+      "note": "Capturing 1-hour and 2-hour readings is decided; the reminder defaults are proposed."
+    },
+
+    "reference.hba1c_percent": { "rules": ["10.1"], "status": "proposed", "value": { "prediabetes_from": 5.7, "diabetes_from": 6.5 } },
+    "reference.fasting_glucose_mg_dl": { "rules": ["10.2"], "status": "decided", "value": { "prediabetes_from": 100, "diabetes_from": 126, "who_impaired_fasting_from": 110 } },
+    "reference.ogtt_2h_mg_dl": { "rules": ["10.3"], "status": "proposed", "value": { "prediabetes_from": 140, "diabetes_from": 200 } },
+    "reference.homa_ir_divisor": { "rules": ["10.4"], "status": "proposed", "value": 405 },
+    "reference.tyg_divisor": { "rules": ["10.5"], "status": "proposed", "value": 2 },
+    "reference.bmi_asian_indian": { "rules": ["10.6"], "status": "decided", "value": { "normal_from": 18.5, "overweight_from": 23, "obese_from": 25 } },
+    "reference.waist_cm": { "rules": ["10.7"], "status": "proposed", "value": { "men_from": 90, "women_from": 80 } },
+
+    "lifestyle.activity_minutes_per_week": { "rules": ["11.1"], "status": "proposed", "value": 150 },
+    "lifestyle.weight_loss_percent": { "rules": ["11.2"], "status": "proposed", "value": { "min": 5, "max": 7 } },
+    "screening.risk_questionnaire": { "rules": ["11.4"], "status": "decided", "value": null, "note": "IDRS is on hold until licensing and permission are clarified." },
+    "screening.home_readings_mg_dl": {
+      "rules": ["11.10"],
+      "status": "proposed",
+      "value": {
+        "fasting": { "usual_below": 100, "lab_test_advised_from": 100, "lab_test_soon_from": 126 },
+        "after_meal_2h_or_random": { "usual_below": 140, "lab_test_advised_from": 140, "lab_test_soon_from": 200 }
+      }
+    },
+
+    "reports.periods_days": {
+      "rules": ["12.5"],
+      "status": "decided",
+      "value": { "preliminary_observations": 7, "trend": 14, "personalised_response": 28, "comparative": 56, "longitudinal": 84 }
+    },
+    "reports.about_the_same_if_change_below": { "rules": ["12.7"], "status": "proposed", "value": { "mean_glucose_mg_dl": 10, "cgm_time_in_range_points": 5 } },
+
+    "data.plausible_ranges": {
+      "rules": ["13.7"],
+      "status": "proposed",
+      "value": {
+        "glucose_mg_dl": [20, 600],
+        "steps_per_day": [0, 100000],
+        "heart_rate_bpm": [25, 250],
+        "resting_heart_rate_bpm": [30, 150],
+        "hrv_ms": [1, 300],
+        "sleep_hours_per_day": [0, 24],
+        "weight_kg": [20, 300],
+        "waist_cm": [40, 200],
+        "systolic_mmhg": [50, 300],
+        "diastolic_mmhg": [30, 200]
+      }
+    },
+    "data.extraction_confidence_classes": {
+      "rules": ["13.8"],
+      "status": "decided",
+      "value": { "high": "patient_accepts_on_review_screen", "moderate": "patient_confirms_each_uncertain_value", "low": "not_used_request_reupload" }
+    },
+    "duplicates.daily_total_primary_source": { "rules": ["14.4"], "status": "proposed", "value": "patient_choice_default_wearable_over_phone" },
+    "insights.min_occasions_per_group": { "rules": ["15.4"], "status": "proposed", "value": 5 }
+  }
+}
