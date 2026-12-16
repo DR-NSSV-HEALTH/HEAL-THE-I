@@ -513,3 +513,59 @@ For every task:
 - [ ] Status shown with words as well as colour; contrast meets AA; works at 200% text
 - [ ] No PHI in logs, notifications or analytics
 - [ ] Patient-facing medical text approved by the doctor
+
+---
+
+## 12. Current technical setup (as built, 16 December 2026)
+
+Check these against the repo and dashboards before relying on them; they change.
+
+**Repository:** `DR-NSSV-HEALTH/HEAL-THE-I` on GitHub. It is **public** for now; make it private before any real patient data exists. The only branch, `claude/loving-knuth-nmhosn`, is the default and the Vercel production branch. There is no `main` yet.
+
+| Path | What it is |
+|---|---|
+| `app/` | Flutter app (package `heal_the_di`, bundle/application id `com.healthedi.heal_the_di`, display name "HEAL THE D I"). Start page only: calls the backend health check. |
+| `web/` | Next.js backend and doctor portal (Vercel project `heal-the-i-web`). |
+| `supabase/` | Supabase CLI config (`config.jsonc`). No migrations yet. |
+| `.github/workflows/mobile-build.yml` | Builds the APK and the iOS build, publishes a GitHub Release. |
+| `.claude/skills/diabetes-monitoring-app/SKILL.md` | This skill. `CLAUDE.md` tells every session to load it. |
+
+**Versions in use:** Flutter 3.50.3 stable (Dart 3.14.3; the template imports `package:material_ui/material_ui.dart`), Android Gradle 9.5 with Java 17, iOS deployment target 15.0. Next.js 16.5.2, React 19.3, Tailwind 4, `@supabase/supabase-js` 2.120, `@supabase/ssr` 0.12, `@vercel/blob` 2.9, Supabase CLI 3.6. Next.js 16 renamed middleware to `proxy.ts`, and `cacheComponents` is on: read `web/node_modules/next/dist/docs/` before writing Next.js code.
+
+**Backend (`web/`)**
+- `src/lib/supabase/server.ts`: server client with the user's session (anon key, RLS authorizes).
+- `src/lib/supabase/admin.ts`: service-role client, server-only, for trusted jobs.
+- `src/proxy.ts`: refreshes the Supabase session cookie; skips `/api/health` and static files.
+- `GET /api/health`: returns `status`, `region`, `supabaseConfigured`, `serviceRoleConfigured`. No secrets, no PHI.
+- `vercel.json`: `regions: ["bom1"]`. No cron yet.
+
+**Mobile app (`app/`)**
+- `lib/config.dart`: `API_BASE_URL` from `--dart-define`, default `https://heal-the-i-web.vercel.app`.
+- `lib/backend.dart`: `checkBackend()` calls `/api/health`.
+- Android main manifest has the `INTERNET` permission.
+- The app talks to the Next.js backend. Supabase isn't added to the app yet.
+
+**Vercel:** team DR-NSSV (`dr-nssv`), Hobby plan (non-commercial use; move to Pro before launch). Project `heal-the-i-web`, root directory `web`, framework Next.js, functions in `bom1` (Mumbai). Production URL: https://heal-the-i-web.vercel.app. Every push to the production branch deploys.
+
+**Supabase (dev):** database `heal-the-i-dev`, created through the Vercel Marketplace on the Free plan, region Mumbai (`ap-south-1`). It's connected to `heal-the-i-web` for Production and Preview (not Development, which keeps the keys marked Sensitive). This is the **dev** project; staging and prod projects don't exist yet. Use made-up data only.
+
+**Blob:** store `heal-the-i-public-assets`, public, region `bom1`, connected to `heal-the-i-web` (all environments). Public, non-patient assets only. Its key is "readable" in Vercel; recreate it as Sensitive before launch.
+
+**Environment variable names** (values live only in Vercel; never commit or paste them):
+- Used by the app code: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `BLOB_READ_WRITE_TOKEN`.
+- Also added by the Supabase integration: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `SUPABASE_PROJECT_REF`, and the `POSTGRES_*` connection variables.
+- Local development: copy `web/.env.example` to `web/.env.local` (git-ignored) and fill it from the Supabase dashboard. `vercel env pull` won't fetch the Sensitive keys.
+
+**Mobile build workflow** (`mobile-build.yml`): runs on pushes that touch `app/**` or the workflow, on pull requests, and on manual dispatch.
+1. `test`: `flutter analyze` and `flutter test` (Ubuntu).
+2. `android`: `flutter build apk --release`, signed with the **debug key** (fine for testing, not for the Play Store).
+3. `ios`: `flutter build ios --release --no-codesign` on macOS, packaged as an **unsigned** IPA. It can't be installed on an iPhone until Apple signing and TestFlight are set up.
+4. `release` (not on pull requests): publishes a pre-release `build-<run number>` with both files under GitHub Releases.
+
+**Open items before real patients**
+- Rotate the Supabase secret key, JWT secret, service-role key and database password: they were pasted into a chat on 16 December 2026.
+- Make the GitHub repo private.
+- Create staging and prod Supabase projects (Mumbai), with prod on a paid plan with backups and point-in-time recovery.
+- Android release signing (upload keystore in GitHub encrypted secrets) and Apple signing (Apple Developer Program, certificates, TestFlight).
+- Vercel Pro plan; Blob key as Sensitive.
+- Pick the final bundle/application id under the clinic or company that will own the store listings.
