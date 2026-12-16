@@ -1,7 +1,7 @@
 # Clinical rules: HEAL THE D I
 
-**Status: DRAFT v0.2, not approved.** No feature may use these values until the clinical owner approves them. Version 1.0 will be marked approved only after the clinical owner has reviewed and signed off the clinical rules, the data validation, the duplicate prevention and the safety workflows (owner's instruction, 16 December 2026).
-Updated 16 December 2026.
+**Status: DRAFT v0.3, not approved.** No feature may use these values until the clinical owner approves them. Version 1.0 will be marked approved only after the clinical owner has reviewed and signed off the clinical rules, the data validation, the duplicate prevention and the safety workflows (owner's instruction, 16 December 2026).
+Updated 16 December 2026 (v0.3).
 
 **What this is.** Every medical number and rule used by the app, the reports and the AI features, in one place. Each rule has a number (for example 4.1), so the code and the rules settings file (`config/clinical-rules.json`) can point back to it.
 
@@ -10,21 +10,24 @@ Updated 16 December 2026.
 - **[new]**: a proposal added in this version by Claude, for your decision. Section 17 lists them as questions.
 - Lines with neither mark are earlier proposals from the project documents, still waiting for approval.
 - *per patient*: a default the doctor can change for each patient.
+- *to verify*: taken from a guideline summary or report, not yet checked against the guideline's full text. It is checked before you approve the rule.
 
 **How to review.** Reply by rule number. "Approve all proposals except 7.18: 2 days" is enough.
 
-**Clinical references (Decided).** ADA Standards of Care 2026, RSSDI, WHO and applicable Indian national recommendations. Where they differ, the chosen value and the difference are written next to the rule. A named doctor reviews these rules every year, including against each new ADA edition (ADA publishes one every December).
+**Clinical references (Decided).** ADA Standards of Care 2026, RSSDI, WHO and applicable Indian national recommendations. Where they differ, the chosen value and the difference are written next to the rule. A named doctor reviews these rules every year, including against each new ADA edition (ADA publishes one every December). **[new]** ADA Standards of Care 2027 was published on 14 December 2026. Proposal: adopt it as the ADA reference once the details marked *to verify* are checked (Q23). Until you decide, ADA 2026 stays the reference. The 2027 changes found so far are in 18C and next to the rules they touch.
+
+**Keeping up with new guidelines.** Section 18: new guidelines are found and proposed automatically, but nothing changes in the app until you approve it.
 
 **After approval.** This file becomes v1.0, the values in `config/clinical-rules.json` are marked approved, and every report records which version it used. Any later change needs a new approval and a new version number.
 
 Drafted by Claude from the project skill (`.claude/skills/diabetes-monitoring-app/SKILL.md`), the functionality spec and the owner's "Clinical rules & AI personalisation framework, India" (16 December 2026). The design behind sections 13–16 is in `docs/architecture.md`.
 
-**What changed since v0.1**
-- Your five decisions and your answers to questions 1–8 are applied and marked **Decided**.
-- The IDRS scoring table is removed until licensing is clarified (11.4).
-- New rules: a single reading by context (3.6–3.9), symptom categories (7.15–7.17), sick days and ketones (7.8, 7.20–7.21) and pregnancy (7.22–7.24).
-- New sections from your framework: data sufficiency and reports (12), data from devices, uploads and AI reading (13), duplicate prevention (14), personal response analysis (15), safety and governance (16).
-- The open questions are renumbered in section 17.
+**What changed since v0.2 (guideline update, 16 December 2026)**
+- The rules were checked against the newest guidelines found on 16 December 2026 (18B, 18C). No **Decided** value was changed; where a newer guideline differs, the difference is written next to the rule.
+- New proposals from current guidelines: time in tight range (4.13), ketone testing while ill (7.21), the 1-hour OGTT (10.9), the 2025 Indian obesity definition (10.10), diabetes types including malnutrition-related diabetes (10.11), foot checks by risk (11.11) and CGM for any diabetes treatment (11.12).
+- New section 18: the guideline watch, which covers how new guidelines are found, proposed, approved and recorded.
+- New questions 23–30 in section 17.
+- The changes in v0.2 are listed in the sign-off table.
 
 ---
 
@@ -74,9 +77,9 @@ These fixed bands are used for CGM time in range, the 24-hour profile and charts
 
 | # | Measure | Goal | Source |
 |---|---|---|---|
-| 4.1 | Before meals (and fasting, 3.6) | 80–130 mg/dL | **Decided** (Q2); ADA |
-| 4.2 | 1–2 hours after a meal | below 180 mg/dL | **Decided** (Q2); ADA |
-| 4.3 | HbA1c | below 7% | ADA |
+| 4.1 | Before meals (and fasting, 3.6) | 80–130 mg/dL | **Decided** (Q2); ADA. RSSDI's 2017 recommendations used below 115 before meals |
+| 4.2 | 1–2 hours after a meal | below 180 mg/dL | **Decided** (Q2); ADA. RSSDI's 2017 recommendations used 140–180 after meals |
+| 4.3 | HbA1c | below 7% | ADA; RSSDI-ESI 2020 (7% or below, individualised) |
 | 4.4 | CGM time in range (70–180) | above 70% | Battelino 2019; the range is **Decided** (Q2) |
 | 4.5 | CGM time below 70 | below 4% | Battelino 2019 |
 | 4.6 | CGM time below 54 | below 1% | Battelino 2019 |
@@ -86,6 +89,7 @@ These fixed bands are used for CGM time in range, the 24-hour profile and charts
 | 4.10 | Older or high-risk profile: time below 70 | below 1% | Battelino 2019 |
 | 4.11 | Older or high-risk profile: time above 250 | below 10%. **Decided:** only for patients in a specified older or high-risk profile, never for everyone | Battelino 2019; owner's decision 4 |
 | 4.12 | Glucose variability (CV) | 36% or less | International consensus on CGM use (Danne et al., *Diabetes Care* 2017;40:1631) |
+| 4.13 | CGM time in tight range (70–140) | **[new]** shown to the doctor as an extra figure, with no target and no colour band, until a guideline sets a target | Proposal; international consensus on CGM metrics for clinical trials (Battelino et al., *Lancet Diabetes Endocrinol* 2023), *to verify* |
 
 Rules 4.9–4.11 apply only to patients placed in the older or high-risk profile. Who goes in that profile is still open (Q20).
 
@@ -142,7 +146,7 @@ The exact words patients see on these screens will be drafted separately, in `do
 |---|---|---|---|
 | 7.8 | Sick-day steps | **Decided:** start when the patient logs fever, infection, vomiting, diarrhoea, dehydration or eating less than usual. Patients with type 1 diabetes, insulin deficiency or on an SGLT2 inhibitor are prioritised and prompted to check ketones when indicated. The app shows the doctor's written sick-day plan for that patient. It never stops basal insulin and never changes any medicine on its own | Owner's answer to Q5 |
 | 7.20 | When a ketone check is "indicated" | **[new]** for the priority patients in 7.8: whenever sick-day steps start, and whenever glucose is above 250 | Proposal; ISPAD sick-day guidance (ADA's patient advice uses above 240) |
-| 7.21 | Ketone results | **[new]** Blood ketones (mmol/L): below 0.6 normal; 0.6–1.4 raised: follow the sick-day plan and recheck in 2 hours; 1.5–2.9 high: contact the clinic now; 3.0 or more: emergency. Urine ketones: moderate or large: contact the clinic now. Any ketone result with an emergency symptom: emergency | Proposal; ISPAD 2022 sick-day guideline (cut-offs differ slightly between sources) |
+| 7.21 | Ketone results | **[new]** Blood ketones (mmol/L): below 0.6 normal; 0.6–1.4 raised: follow the sick-day plan and recheck in 2 hours; 1.5–2.9 high: contact the clinic now; 3.0 or more: emergency. Urine ketones: moderate or large: contact the clinic now. Any ketone result with an emergency symptom: emergency. While ill, glucose and ketones are checked every 1–2 hours, or as the doctor's sick-day plan says. A blood ketone test is preferred to a urine test when the patient has a meter | Proposal; ISPAD 2022 sick-day guideline (Phelan et al., *Pediatr Diabetes* 2022), still the newest ISPAD sick-day chapter on 16 Dec 2026. ISPAD writes for children and young people, so the doctor confirms it for adults; cut-offs differ slightly between sources |
 
 ### 7D. Every alert
 
@@ -215,6 +219,9 @@ These are shown to the doctor as information. The app never shows them to a pati
 | 10.6 | BMI (Asian Indian) | **Decided:** normal 18.5–22.9; overweight 23–24.9; obesity 25 or more (kg/m²) | Owner's decision 1; WHO Asia-Pacific report (2000). The Indian consensus (Misra et al., *JAPI* 2009;57:163) starts normal at 18.0 |
 | 10.7 | Waist | 90 cm or more for men, 80 cm or more for women | Misra 2009 |
 | 10.8 | eGFR | the lab's reported value; the app doesn't calculate it | Project skill |
+| 10.9 | 1-hour 75 g OGTT, only when a lab reports it | **[new]** below 155 normal; 155 or more intermediate hyperglycaemia; 209 or more diabetes range, needs a confirmation test. Shown to the doctor only | IDF position statement (Bergman et al., *Diabetes Res Clin Pract* 2024;209:111589). ADA's diagnostic criteria use the 2-hour value; whether ADA 2027 mentions the 1-hour test is *to verify* |
+| 10.10 | Obesity, 2025 Indian definition (doctor view) | **[new]** For information, beside the **Decided** BMI labels in 10.6. Obesity starts at BMI 23. Stage 1: no effect on daily activities or organ function. Stage 2: also a large waist or waist-to-height ratio, plus an obesity-related condition or limits on daily activities. The 10.6 labels stay unless you choose this definition (Q26) | Misra et al., "Revised definition of obesity in Asian Indians living in India", *Diabetes Metab Syndr* 2025 (PubMed 39814628); exact criteria *to verify* |
+| 10.11 | Diabetes types recorded | **[new]** prediabetes; type 2; type 1; gestational; malnutrition-related diabetes; other (with a note). Malnutrition-related diabetes is added because ADA 2027 recognises it as a separate type, and it is relevant in India | ADA Standards of Care 2027, summary of revisions, *to verify*; IDF 2025 ("type 5 diabetes"), *to verify* |
 
 ## 11. Lifestyle, prevention and screening
 
@@ -230,6 +237,8 @@ These are shown to the doctor as information. The app never shows them to a pati
 | 11.8 | Advice shown to people | each piece of advice shows its guideline source; a named doctor reviews it every year | Functionality spec |
 | 11.9 | Home readings, person without diagnosed diabetes | **Decided:** a separate screening interpretation; diabetes is never diagnosed from home glucometer readings alone | Owner's answer to Q2; owner's framework §14 |
 | 11.10 | Screening interpretation of home readings | **[new]** Fasting: below 100 "in the usual range"; 100–125 "higher than usual: a lab test is advised"; 126 or more "high: a lab test is advised soon". 2 hours after a meal, or random: below 140 "in the usual range"; 140–199 "higher than usual: a lab test is advised"; 200 or more "high: a lab test is advised soon; with symptoms, contact your doctor the same day" | Proposal, from the lab cut-offs in 10.2–10.3 |
+| 11.11 | Foot checks | **[new]** The foot self-check (photo and checklist) is offered daily to patients with neuropathy or a foot-risk category set by the doctor. A professional foot examination reminder comes at the interval for that category: yearly at risk 0, every 6–12 months at risk 1, every 3–6 months at risk 2, every 1–3 months at risk 3 (*per patient*) | Proposal; IWGDF guidelines 2023 (risk-based intervals); ADA Standards of Care (foot examination at least yearly). ADA 2027 reorganises foot care by risk, *to verify* |
+| 11.12 | Who can use CGM features | **[new]** any patient with diabetes whose doctor turns them on, whatever the treatment (including type 2 not on insulin). Never used for diagnosis (11.7) | Proposal; ADA 2027 reports stronger CGM recommendations, including type 2 not on insulin and at diagnosis, *to verify* |
 
 ## 12. How much data, and reports
 
@@ -328,15 +337,83 @@ Most questions come with a proposal in the rule named. You can reply "approve al
 21. **"For review" flags in reports.** Which observations should be flagged, and at what thresholds? For example: lows below 54 in one time window, adherence below a set %, or no readings for a set number of days.
 22. **10.4–10.5** Do you want reports to flag HOMA-IR or TyG values above a cut-off? If so, which cut-offs?
 
+**From the guideline update (v0.3)**
+
+23. **Header and 18B** Should ADA Standards of Care 2027 replace 2026 as the ADA reference, once the details marked *to verify* are checked against the full text?
+24. **4.13** Should doctors see time in tight range (70–140), without a target?
+25. **10.9** Should the 1-hour OGTT be interpreted when a lab reports it?
+26. **10.10** Keep the decided BMI labels, move to the 2025 Indian obesity definition, or show both?
+27. **10.11** Should malnutrition-related diabetes be one of the recorded diabetes types?
+28. **11.11** Should foot-check reminders follow a risk category that you set for each patient?
+29. **11.12** Should CGM features be available to any patient with diabetes whom you enable, whatever the treatment?
+30. **18.1–18.9** Do you approve the guideline-watch process: monthly automatic checks that only propose, your approval for every change, and a 1-working-day flag for urgent safety notices?
+
 The v0.1 question on Indian guidance is closed: your clinical references decision answers it, and differences are shown rule by rule, as in 10.2.
+
+## 18. Guideline watch and updates
+
+Medical guidelines change every year. This section says how the project finds new guidelines and how a change reaches the app. **"Automatic" means automatic checking, never automatic changing.** A new guideline value becomes a proposal for you. It reaches patients only after you approve it and a new version of these rules is released. How a check is run: `docs/guideline-watch/README.md`.
+
+### 18A. How updates work
+
+| # | Rule | Value | Source |
+|---|---|---|---|
+| 18.1 | What happens automatically | **[new]** A scheduled check reads the sources in 18B. It looks for new editions, updates, corrections, withdrawals and safety notices, and writes a dated check report in `docs/guideline-watch/`. When something affects a rule, it drafts the change: the rule numbers, the current value, the new guideline value, the exact citation and link, and what would change in the app. The draft is a pull request marked "needs doctor sign-off", with the changes marked **[new]** | Proposal; follows 16.2 and "After approval" at the top of this file |
+| 18.2 | What never happens automatically | **[new]** No clinical value, threshold, target, safety step or patient-facing medical text changes without your approval. A **Decided** rule changes only on your instruction. Dosing guidance is never taken from guidelines into the app (16.1) | Proposal; owner's framework §14; project skill |
+| 18.3 | How often | **[new]** Every source is checked once a month. ADA gets extra checks from December to January, because each new edition comes out in December, and whenever ADA publishes an update during the year. The named doctor does a full review once a year even if no change was found | Proposal |
+| 18.4 | Urgent safety notices | **[new]** These are flagged to you within 1 working day: a withdrawn medicine; a drug-safety warning from CDSCO, the Pharmacovigilance Programme of India or another regulator about a medicine in the app's list; and any guideline change to a safety workflow in section 7. They are still applied only after your approval, which can be given as a fast-track version | Proposal |
+| 18.5 | Approving a change | **[new]** You reply by rule number. The document and `config/clinical-rules.json` then get a new version number (after 1.0: 1.1, 1.2 and so on), `node config/check-clinical-rules.mjs` must pass, the release notes list the clinical changes separately, and the sign-off table records who approved what and when | Proposal; project skill §10 |
+| 18.6 | Reports already made | **[new]** Every report keeps the rules version it used. Old reports are never recalculated silently. A recalculation is made only on request and is labelled with the new version | Proposal |
+| 18.7 | Sources that can't be read automatically | **[new]** A source behind a paywall, or one the checking system can't reach, is listed as "manual check needed" in the check report. A source is never assumed unchanged. On 16 Dec 2026, ADA's own website couldn't be reached from the checking system, so the ADA 2027 details come from news and summary reports and are marked *to verify* | Proposal |
+| 18.8 | Record of checks | **[new]** Every check is kept, including "no change", with its date, the sources checked and the result. Decisions are kept in the sign-off table and the git history | Proposal |
+| 18.9 | Patient-facing text | **[new]** When an approved change affects a rule, the linked text in `docs/clinical-content/` is flagged for your review before release | Proposal; project skill §6 |
+
+### 18B. Sources watched
+
+| Source | In use now | Newest found on 16 Dec 2026 | How often it changes |
+|---|---|---|---|
+| ADA Standards of Care in Diabetes | 2026 (**Decided**) | 2027, published 14 Dec 2026 (*Diabetes Care* 2027;50 Suppl 1). Adoption proposed (Q23) | every December, plus updates during the year |
+| RSSDI clinical practice recommendations (India) | RSSDI-ESI 2020 for type 2 diabetes | nothing newer found | every few years |
+| ICMR guidelines (India) | type 2 diabetes 2018; type 1 diabetes 2022 | nothing newer than 2018 found for type 2; ICMR also publishes a Standard Treatment Workflow for type 2 diabetes (date to check) | every few years |
+| WHO diagnostic criteria and guidelines | 2006 (fasting glucose and OGTT); 2011 (HbA1c) | no new diagnostic criteria found. New: first global guideline on diabetes in pregnancy (14 Nov 2025); first guideline on type 1 diabetes in adults (14 Nov 2026) | rarely; topic guidelines any time |
+| IDF | used for 10.9 | Clinical Practice Recommendations for type 2 diabetes 2025; 1-hour OGTT position statement 2024 | irregular |
+| ISPAD guidelines (sick days and ketones) | 2022 (7.20–7.21) | 2022 is still the newest sick-day chapter | every 4 years or so |
+| International consensus on time in range | Battelino 2019 | no change to the targets found; the 2023 consensus on trial metrics adds time in tight range (4.13) | every few years |
+| International Hypoglycaemia Study Group | 2017 (7.4) | not searched in this check | rarely |
+| IWGDF diabetic foot guidelines | used for 11.11 | 2023 | every 4 years or so |
+| Indian obesity and BMI definitions | WHO Asia-Pacific 2000; Misra 2009 (10.6–10.7) | revised Indian definition 2025 (10.10) | rarely |
+| India's national NCD programme (NP-NCD) screening | not used yet | not searched in this check | irregular |
+| Regulators and law: CDSCO (medical device software, drug alerts), Pharmacovigilance Programme of India, DPDP Act and Rules | project skill §8 | no CDSCO safety alert on diabetes medicines found for 2026. The Pharmacovigilance Programme's 2026 drug-safety alert list includes glimepiride (lichenoid drug eruption). Device and data-protection rules not searched in this check | any time |
+
+### 18C. Changes found on 16 December 2026 (first check)
+
+The full check report, with links, is in `docs/guideline-watch/2026-12-16.md`.
+
+| Change found | Rules it touches | Proposal |
+|---|---|---|
+| ADA 2027 published | header, 18B | adopt it as the ADA reference once the *to verify* details are checked (Q23) |
+| ADA 2027: CGM recommended more widely, including type 2 not on insulin and at diagnosis (*to verify*) | 11.12 | no limit by treatment in the app |
+| ADA 2027: malnutrition-related diabetes as a separate type (*to verify*) | 10.11 | add the type |
+| ADA 2027: foot care organised by risk, with risk-based screening intervals (*to verify*) | 11.11 | reminders by the risk category you set |
+| ADA 2027: 5–7% as the first weight-loss goal (*to verify*) | 11.2 | no change needed |
+| ADA 2027: other reported changes (blood pressure, lipids including Lp(a) and apoB, kidney disease, obesity medicines, once-weekly insulin, fatty liver disease, protein for older adults, hospital care) | none in version 1 | the app doesn't use these values; listed for your information |
+| ADA 2027 changes to glucose targets, low-glucose levels or treatment, diagnostic cut-offs, sick days or pregnancy targets | sections 3, 4, 7 and 10 | none reported in the summaries found; to be confirmed from the full text before Q23 is answered |
+| IDF 2024: 1-hour OGTT cut-offs | 10.9 | doctor reference only |
+| Revised Indian obesity definition, 2025 | 10.10 | information beside 10.6 |
+| ISPAD 2022 still current | 7.20–7.21 | no change to the bands; testing detail added |
+| RSSDI: nothing newer than 2020 found | 4.1–4.3 | differences noted next to the rules |
+| WHO 2025: first global guideline on diabetes in pregnancy | 7.22–7.24 | read when the pregnancy pathway is designed; compare its targets with ADA's in 7.24 |
+| WHO 2026: first guideline on type 1 diabetes in adults (autoantibody and C-peptide tests when the type is unclear; regular glucose monitoring, including CGM) | 10.11, 11.12 | no change to the rules; information for you |
+| Drug-safety alert list (Pharmacovigilance Programme of India, 2026): glimepiride and lichenoid drug eruption | 18.4 | flagged to you; the app gives no side-effect advice, so no rule changes |
 
 ---
 
 ## Sign-off
 
-Version 1.0 needs the clinical owner's sign-off on the clinical rules (sections 1–12 and 15–16), the data validation (section 13), the duplicate prevention (section 14) and the safety workflows (section 7).
+Version 1.0 needs the clinical owner's sign-off on the clinical rules (sections 1–12, 15–16 and 18), the data validation (section 13), the duplicate prevention (section 14) and the safety workflows (section 7).
 
 | Version | Date | Approved by | Changes |
 |---|---|---|---|
 | 0.1 (draft) | 16 Dec 2026 | not approved | First draft from the project skill and the functionality spec |
 | 0.2 (draft) | 16 Dec 2026 | not approved | Owner's decisions 1–5 and answers to questions 1–8; IDRS table removed; sections 12–16 from the owner's framework; new proposals marked [new] |
+| 0.3 (draft) | 16 Dec 2026 | not approved | Checked against current guidelines (ADA 2027, IDF, ISPAD, IWGDF, revised Indian obesity definition); new proposals 4.13, 7.21, 10.9–10.11, 11.11–11.12; section 18 guideline watch; no Decided value changed |

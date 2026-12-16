@@ -173,7 +173,25 @@ They are separate modules with separate tests, so a change in one can't silently
 - Encryption in transit (TLS) and at rest (Supabase). RLS on every new table, with tests. Reads and writes are audited. No health data in logs, analytics or notifications.
 - The AI service and each maker API need an approved data-processing agreement before real patient data reaches them.
 
-## 11. Open decisions
+## 11. Guideline watch (keeping the rules current)
+
+Rules: `docs/clinical-rules.md` section 18. How a check is run: `docs/guideline-watch/README.md`.
+
+```
+scheduled check (monthly; extra ADA checks in Dec–Jan)
+   → reads the sources in config/clinical-rules.json (guideline_sources)
+   → writes docs/guideline-watch/YYYY-MM-DD.md (always, even "no change")
+   → if a rule is affected: branch + draft pull request, changes marked [new], status "proposed"
+   → urgent safety notice: the clinical owner is told within 1 working day
+   → clinical owner approves by rule number → new rules version → release
+```
+
+- **Detects and proposes; never applies.** The check script fails if `governance.guideline_watch.auto_apply` is anything but `false`, and it warns when a source hasn't been checked within 37 days (`check_every_days` + 7).
+- **Runner.** A Claude Code scheduled task is the simplest runner, because reading a guideline and comparing it with a rule needs judgement, not just a page-change detector. A Vercel cron job could add a cheap "page changed" alert later. Neither touches patient data.
+- **Versions in the running system.** The server serves only an approved rules version, and the app bundles a copy at build time (§7). Every result and report records the version it used. Old reports are never recalculated silently (18.6).
+- **No patient data** goes into check reports, prompts or pull requests.
+
+## 12. Open decisions
 
 | Decision | Who decides |
 |---|---|
@@ -183,3 +201,5 @@ They are separate modules with separate tests, so a change in one can't silently
 | IDRS permission from the Madras Diabetes Research Foundation (11.4) | owner |
 | Regulatory review of personal observations and decision support (skill §8) | owner, with a regulatory consultant |
 | The open clinical questions (`docs/clinical-rules.md` §17) | owner |
+| Whether to adopt ADA Standards of Care 2027, and who reads its full text to verify the details marked *to verify* (clinical rules Q23) | owner |
+| Setting up the monthly guideline check as a scheduled task (§11) | owner approves; Claude or the developer sets it up |

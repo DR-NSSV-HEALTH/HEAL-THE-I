@@ -238,7 +238,7 @@ Data from devices and uploads also carries the provenance fields of the standard
 | Table | Key fields |
 | --- | --- |
 | `profiles` | role (`patient \| doctor \| caregiver \| admin`), name, phone, language |
-| `patients` | dob, sex, height, diabetes\_type (`prediabetes \| t2dm \| t1dm \| gdm \| other`), diagnosis\_year, complications (neuropathy, nephropathy, retinopathy, CAD, CKD stage), comorbidities (HTN, dyslipidaemia), smoking/alcohol, unit preference, pregnancy status with dates (clinical rules 7.22–7.23), older or high-risk target profile (4.9–4.11) |
+| `patients` | dob, sex, height, diabetes\_type (`prediabetes \| t2dm \| t1dm \| gdm \| other`; proposed: `malnutrition_related`, 10.11), diagnosis\_year, complications (neuropathy, nephropathy, retinopathy, CAD, CKD stage), comorbidities (HTN, dyslipidaemia), smoking/alcohol, unit preference, pregnancy status with dates (clinical rules 7.22–7.23), older or high-risk target profile (4.9–4.11) |
 | `care_links` | doctor\_id, patient\_id, status (`invited \| active \| revoked`), consent\_id, granted scopes |
 | `patient_targets` | doctor-set glucose targets, alert thresholds and TIR targets; versioned with set\_by / set\_at |
 | `glucose_readings` | value\_mg\_dl (numeric, canonical), method (`smbg \| cgm \| lab`), context (`fasting \| pre_breakfast \| post_breakfast_1h \| post_breakfast_2h \| pre_lunch \| post_lunch_1h \| post_lunch_2h \| pre_dinner \| post_dinner_1h \| post_dinner_2h \| bedtime \| night_3am \| random`), meal\_id |
@@ -387,7 +387,7 @@ The doctor's written prescription always overrides these defaults. Check brand l
 - Annual retest reminders. A result in the diabetes range without clear symptoms is shown as "needs a confirmation test", never as a diagnosis.
 - Home glucometer readings never diagnose diabetes. People without diagnosed diabetes get a separate screening interpretation (decided, 11.9; wording proposed in 11.10).
 - CGM is never used to diagnose diabetes or prediabetes.
-- Every piece of advice shows its guideline source. **Clinical references (decided):** ADA Standards of Care 2026, RSSDI, WHO and applicable Indian national recommendations; where they differ, `docs/clinical-rules.md` names the chosen value and the difference. A named doctor reviews it every year, including against each new ADA edition.
+- Every piece of advice shows its guideline source. **Clinical references (decided):** ADA Standards of Care 2026, RSSDI, WHO and applicable Indian national recommendations; where they differ, `docs/clinical-rules.md` names the chosen value and the difference. A named doctor reviews it every year, including against each new ADA edition. ADA Standards of Care 2027 came out on 14 December 2026; adopting it is proposed (clinical rules question 23), and until the owner decides, 2026 stays the reference.
 
 ### 5.5 Personal response analysis (personalisation engine)
 
@@ -399,6 +399,16 @@ Decided in the owner's framework (clinical rules section 15). Design: `docs/arch
 - Minimum evidence: at least 5 comparable occasions in each group, with the counts shown (proposed, 15.4).
 - Uses confirmed data only. Never suggests a dose change, stopping a medicine or a diagnosis. Wording comes from `docs/clinical-content/`, approved by the doctor.
 - Three separate layers (decided, 16.2): the clinical rules engine (thresholds, targets, safety protocols), the personalisation engine (individual trends and lifestyle responses) and the clinical decision-support engine (suggestions that need clinician oversight). Proposed: decision-support suggestions are shown to clinicians only (16.3) and come in version 3.
+
+### 5.6 Guideline watch (keeping the rules current)
+
+Proposed in clinical rules section 18; design in `docs/architecture.md` §11; step-by-step in `docs/guideline-watch/README.md`.
+
+- **Automatic checking, never automatic changing.** A monthly check (plus extra ADA checks in December and January) reads the sources listed in `config/clinical-rules.json` (`guideline_sources`) and writes a dated report in `docs/guideline-watch/`, even when nothing changed.
+- A change that affects a rule becomes a draft pull request marked "needs doctor sign-off". The change is marked **[new]** in `docs/clinical-rules.md`, its config entries are `proposed`, and a question is added in section 17. **Decided** rules get a note next to them, never an edit. Nothing merges without the doctor.
+- Urgent safety notices (a withdrawn medicine, a regulator's drug-safety warning about a medicine in the app's list, a change to a section 7 workflow) go to the doctor within 1 working day.
+- Details taken from a summary or news report are marked *to verify* until checked against the guideline's full text. A source the check can't reach is "manual check needed", never "unchanged".
+- `node config/check-clinical-rules.mjs` fails if `auto_apply` isn't `false`, and warns when a source is overdue for a check.
 
 ---
 
@@ -540,7 +550,7 @@ app/        Flutter app (lib/ui/metro, lib/clinical, lib/features/<feature>)
 supabase/   migrations/, policies + pgTAP tests, seed (fake data only)
 web/        Vercel: doctor portal, api/ routes, cron, src/lib/clinical
 config/     clinical-rules.json (machine copy of the clinical rules) and its check script
-docs/       clinical-rules.md, architecture.md, clinical-content/, intended-use.md, privacy-notice.md
+docs/       clinical-rules.md, architecture.md, guideline-watch/, clinical-content/, intended-use.md, privacy-notice.md
 ```
 
 - Change the schema only through Supabase CLI migrations. No hand edits on prod.
@@ -561,6 +571,7 @@ For every task:
 3. **New table:** add its RLS policies and tests in the same migration.
 4. **New screen:** pick the Metro pattern (panorama, pivot, list or tiles) and build it from `lib/ui/metro/`. Check dark and light, 200% text, screen reader and reduced motion.
 5. **Device data, uploads, AI reading, duplicate checks, personal observations or reports:** read `docs/architecture.md` first, and follow clinical rules sections 12–16.
+   **Guideline check or update:** follow `docs/guideline-watch/README.md`. Propose; never change a clinical value yourself.
 6. **Never add** dose calculators, treatment advice, ad or analytics SDKs that see health data, patient data outside Supabase, real patient data in dev, or a path that lets AI-read or wearable data into the record without validation (and, for uploads, the review screen).
 7. **Unsure about medicine?** Ask the doctor. **Unsure about a policy, package or price?** Look it up; don't rely on memory.
 
@@ -589,9 +600,10 @@ Check these against the repo and dashboards before relying on them; they change.
 | `web/` | Next.js backend and doctor portal (Vercel project `heal-the-i-web`). |
 | `supabase/` | Supabase CLI config (`config.jsonc`). No migrations yet. |
 | `.github/workflows/mobile-build.yml` | Builds the APK and the iOS build, publishes a GitHub Release. |
-| `docs/clinical-rules.md` | The clinical rules, draft v0.2 (not approved): owner's decisions marked **Decided**, proposals marked **[new]**, open questions in section 17. |
-| `config/clinical-rules.json` | Machine copy of the clinical rules (version 0.2.0, status draft). Each entry names its rule numbers and is `proposed`, `decided` or `approved`. |
-| `config/check-clinical-rules.mjs` | `node config/check-clinical-rules.mjs` (from the repo root) checks that the config and the document agree. Not in CI yet. |
+| `docs/clinical-rules.md` | The clinical rules, draft v0.3 (not approved): owner's decisions marked **Decided**, proposals marked **[new]**, open questions in section 17, guideline watch in section 18. |
+| `config/clinical-rules.json` | Machine copy of the clinical rules (version 0.3.0, status draft). Each entry names its rule numbers and is `proposed`, `decided` or `approved`. `guideline_sources` lists the guidelines watched, with the edition in use and the last check date. |
+| `docs/guideline-watch/` | How a guideline check is run (`README.md`), and one dated report per check. The first check is `2026-12-16.md`. |
+| `config/check-clinical-rules.mjs` | `node config/check-clinical-rules.mjs` (from the repo root) checks that the config and the document agree, fails if guideline changes are set to apply automatically, and warns about overdue guideline checks. Not in CI yet. |
 | `docs/architecture.md` | Design for the data pipeline, devices, AI reading, duplicate checks, the three engines and reports. Nothing in it is built yet. |
 | `.claude/skills/diabetes-monitoring-app/SKILL.md` | This skill. `CLAUDE.md` tells every session to load it. |
 
@@ -635,6 +647,8 @@ Check these against the repo and dashboards before relying on them; they change.
 - Vercel Pro plan; Blob key as Sensitive.
 - Pick the final bundle/application id under the clinic or company that will own the store listings.
 - The owner's sign-off of clinical rules v1.0 (the questions in `docs/clinical-rules.md` section 17).
+- Read the full ADA Standards of Care 2027 text (diabetesjournals.org couldn't be reached from the cloud session) to confirm the details marked *to verify* in the clinical rules, then the owner decides on question 23.
+- Set up the monthly guideline check as a scheduled task, once the owner approves the process (clinical rules 18.1–18.9).
 - Choose the AI service that reads uploads. The owner approves it; it needs a DPDP-compliant agreement, no training on our data, minimal retention and processing in India where possible (`docs/architecture.md` §5).
 - Licences and permissions: MDRF for the Indian Diabetes Risk Score; the food-composition table (for example NIN-ICMR's Indian Food Composition Tables); a medicine database with Indian brand names.
 - Maker API registrations (Fitbit, Garmin, WHOOP, Oura, Samsung), one at a time, before version 3.

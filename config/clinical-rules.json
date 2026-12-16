@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-readable copy of the values in docs/clinical-rules.md. Each entry lists its rule numbers there. Entry status: 'decided' = chosen by the clinical owner, 'proposed' = waiting for approval, 'approved' = signed off. The whole file stays 'draft' until the clinical owner signs off version 1.0; production builds must refuse a file whose status is not 'approved'. After changing this file or the document, run: node config/check-clinical-rules.mjs",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "draft",
   "approved_by": null,
   "approved_on": null,
@@ -10,6 +10,22 @@
     "RSSDI",
     "WHO",
     "Applicable Indian national recommendations"
+  ],
+  "clinical_references_proposed": ["ADA Standards of Care 2027 (published 14 Dec 2026; rule 18B, question 23)"],
+  "guideline_sources": [
+    { "source": "ADA Standards of Care in Diabetes", "in_use": "2026", "newest_found": "2027 (Diabetes Care 2027;50 Suppl 1, published 14 Dec 2026)", "last_checked": "2026-12-16", "url": "https://diabetesjournals.org/care/issue" },
+    { "source": "RSSDI clinical practice recommendations", "in_use": "RSSDI-ESI 2020", "newest_found": "RSSDI-ESI 2020", "last_checked": "2026-12-16", "url": "https://www.rssdi.in" },
+    { "source": "ICMR diabetes guidelines", "in_use": "T2D 2018; T1D 2022", "newest_found": "T2D 2018; Standard Treatment Workflow for T2D (date to check)", "last_checked": "2026-12-16", "url": "https://www.icmr.gov.in" },
+    { "source": "WHO diagnostic criteria and guidelines", "in_use": "2006 (FPG, OGTT); 2011 (HbA1c)", "newest_found": "Diabetes in pregnancy 2025; type 1 diabetes in adults 2026", "last_checked": "2026-12-16", "url": "https://www.who.int/health-topics/diabetes" },
+    { "source": "IDF clinical practice recommendations and position statements", "in_use": "1-hour OGTT position statement 2024", "newest_found": "T2D recommendations 2025", "last_checked": "2026-12-16", "url": "https://idf.org/what-we-do/education/idf-clinical-practice-recommendations-for-type-2-diabetes-2025" },
+    { "source": "ISPAD sick-day guideline", "in_use": "2022", "newest_found": "2022", "last_checked": "2026-12-16", "url": "https://pubmed.ncbi.nlm.nih.gov/36093857/" },
+    { "source": "International consensus on time in range", "in_use": "Battelino 2019", "newest_found": "Battelino 2019 (targets); 2023 trial-metrics consensus", "last_checked": "2026-12-16", "url": "https://diabetesjournals.org/care/article/42/8/1593/36184" },
+    { "source": "International Hypoglycaemia Study Group", "in_use": "2017", "newest_found": null, "last_checked": null, "url": "https://diabetesjournals.org/care/article/40/1/155/37217" },
+    { "source": "IWGDF diabetic foot guidelines", "in_use": "2023", "newest_found": "2023", "last_checked": "2026-12-16", "url": "https://iwgdfguidelines.org" },
+    { "source": "Indian obesity and BMI definitions", "in_use": "WHO Asia-Pacific 2000; Misra 2009", "newest_found": "Revised definition 2025 (PubMed 39814628)", "last_checked": "2026-12-16", "url": "https://pubmed.ncbi.nlm.nih.gov/39814628/" },
+    { "source": "NP-NCD screening (India)", "in_use": null, "newest_found": null, "last_checked": null, "url": "https://mohfw.gov.in" },
+    { "source": "Drug-safety alerts: CDSCO, PvPI", "in_use": null, "newest_found": "PvPI 2026 alert list (glimepiride: lichenoid drug eruption)", "last_checked": "2026-12-16", "url": "https://ipc.gov.in" },
+    { "source": "Device and data-protection rules: CDSCO medical device software, DPDP Act and Rules", "in_use": "project skill section 8", "newest_found": null, "last_checked": null, "url": "https://cdsco.gov.in" }
   ],
   "units_note": "Glucose in mg/dL, durations in minutes, ketones in mmol/L, unless a key says otherwise. Band lists are checked in order and the first match wins: 'below' means strictly less than, 'up_to' means less than or equal to, 'above' means strictly greater than, 'from' means greater than or equal to.",
   "rules": {
@@ -131,6 +147,8 @@
       ]
     },
     "ketones.urine_contact_clinic_now": { "rules": ["7.21"], "status": "proposed", "value": ["moderate", "large"] },
+    "sick_day.check_interval_hours": { "rules": ["7.21"], "status": "proposed", "value": { "min": 1, "max": 2, "unless_doctor_plan_says_otherwise": true } },
+    "ketones.prefer_blood_over_urine": { "rules": ["7.21"], "status": "proposed", "value": true },
 
     "pregnancy.standard_pathway": { "rules": ["7.22"], "status": "decided", "value": "excluded" },
     "pregnancy.default_targets_mg_dl": {
@@ -199,6 +217,26 @@
       "value": { "high": "patient_accepts_on_review_screen", "moderate": "patient_confirms_each_uncertain_value", "low": "not_used_request_reupload" }
     },
     "duplicates.daily_total_primary_source": { "rules": ["14.4"], "status": "proposed", "value": "patient_choice_default_wearable_over_phone" },
-    "insights.min_occasions_per_group": { "rules": ["15.4"], "status": "proposed", "value": 5 }
+    "insights.min_occasions_per_group": { "rules": ["15.4"], "status": "proposed", "value": 5 },
+
+    "cgm.time_in_tight_range": { "rules": ["4.13"], "status": "proposed", "value": { "range_mg_dl": [70, 140], "target": null, "shown_to": "doctor" } },
+    "reference.ogtt_1h_mg_dl": { "rules": ["10.9"], "status": "proposed", "value": { "intermediate_from": 155, "diabetes_range_from": 209, "needs_confirmation_test": true, "shown_to": "doctor", "only_when_lab_reports_it": true } },
+    "reference.obesity_india_2025": {
+      "rules": ["10.10"],
+      "status": "proposed",
+      "value": { "obesity_bmi_from": 23, "stage_1": "no_effect_on_daily_activities_or_organ_function", "stage_2": "large_waist_or_waist_to_height_ratio_plus_related_condition_or_activity_limits", "shown_to": "doctor", "replaces_10_6": false }
+    },
+    "patients.diabetes_types": { "rules": ["10.11"], "status": "proposed", "value": ["prediabetes", "t2dm", "t1dm", "gdm", "malnutrition_related", "other"] },
+    "screening.foot": {
+      "rules": ["11.11"],
+      "status": "proposed",
+      "value": { "self_check_daily_for": ["neuropathy", "foot_risk_set_by_doctor"], "professional_exam_interval_months_by_risk": { "0": [12, 12], "1": [6, 12], "2": [3, 6], "3": [1, 3] }, "risk_category_set_by": "doctor" }
+    },
+    "cgm.available_for": { "rules": ["11.12"], "status": "proposed", "value": "any_diabetes_treatment_when_doctor_enables" },
+    "governance.guideline_watch": {
+      "rules": ["18.1", "18.2", "18.3", "18.4", "18.5", "18.6", "18.7", "18.8", "18.9"],
+      "status": "proposed",
+      "value": { "auto_apply": false, "check_every_days": 30, "ada_extra_check_months": [12, 1], "urgent_safety_flag_working_days": 1, "report_folder": "docs/guideline-watch/", "never_assume_unchanged": true }
+    }
   }
 }

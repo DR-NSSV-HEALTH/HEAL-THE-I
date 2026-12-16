@@ -41,6 +41,28 @@ for (const [key, entry] of Object.entries(config.rules)) {
   if (!("value" in entry)) problems.push(`${key}: no value`);
 }
 
+// Safety: guideline updates are proposed, never applied automatically (rules 18.1-18.2).
+const watch = config.rules["governance.guideline_watch"];
+if (watch && watch.value?.auto_apply !== false) {
+  problems.push("governance.guideline_watch: auto_apply must be false; guideline changes need the clinical owner's approval");
+}
+
+// Guideline watch: warn (don't fail) when a source is overdue for a check (rule 18.3).
+const warnings = [];
+const maxAgeDays = (watch?.value?.check_every_days ?? 30) + 7;
+for (const source of config.guideline_sources ?? []) {
+  if (!source.last_checked) {
+    warnings.push(`${source.source}: never checked`);
+    continue;
+  }
+  const ageDays = (Date.now() - Date.parse(source.last_checked)) / 86_400_000;
+  if (Number.isNaN(ageDays)) problems.push(`${source.source}: last_checked "${source.last_checked}" is not a date`);
+  else if (ageDays > maxAgeDays) warnings.push(`${source.source}: last checked ${Math.floor(ageDays)} days ago`);
+}
+if (warnings.length > 0) {
+  console.warn(`guideline watch: ${warnings.length} source(s) need a check (docs/guideline-watch/README.md):\n- ${warnings.join("\n- ")}`);
+}
+
 if (problems.length > 0) {
   console.error(`clinical rules check failed:\n- ${problems.join("\n- ")}`);
   process.exit(1);
